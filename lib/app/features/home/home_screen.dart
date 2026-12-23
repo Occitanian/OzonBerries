@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../di/di.dart';
+import '../auth/bloc/auth_bloc.dart';
 import 'bloc/home_bloc.dart';
 import '../../widgets/widgets.dart'; 
 
@@ -54,8 +56,18 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 8),
             const Text('OzonBerries', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Color(0xFF005BFF))),
             const Spacer(),
-            IconButton(onPressed: () {}, icon: const Icon(Icons.favorite_border)),
+            IconButton(
+              onPressed: () => context.push('/favorites'),
+              icon: const Icon(Icons.favorite_border),
+              tooltip: 'Избранное',
+            ),
             IconButton(onPressed: () {}, icon: const Icon(Icons.shopping_cart_outlined)),
+            IconButton(
+              onPressed: () =>
+                  getIt<AuthBloc>().add(const AuthLogOutRequested()),
+              icon: const Icon(Icons.logout),
+              tooltip: 'Выйти',
+            ),
           ],
         ),
         bottom: PreferredSize(

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/models/models.dart';
 import '../../../di/di.dart';
 import 'bloc/content_bloc.dart';
+import '../favorites/bloc/favorites_bloc.dart';
 
 class ContentScreen extends StatefulWidget {
   final int contentId;
@@ -21,11 +22,13 @@ class ContentScreen extends StatefulWidget {
 
 class _ContentScreenState extends State<ContentScreen> {
   late final ContentBloc _bloc;
+  final _favoritesBloc = getIt<FavoritesBloc>();
 
   @override
   void initState() {
     super.initState();
     _bloc = getIt<ContentBloc>();
+    _favoritesBloc.add(const FavoritesRequested());
     _bloc.add(
       LoadContent(id: widget.contentId, initialContent: widget.initialContent),
     );
@@ -124,6 +127,7 @@ class _ContentScreenState extends State<ContentScreen> {
                       content.description,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
+                    _favoriteButton(content),
                   ],
                 ),
               ),
@@ -159,6 +163,39 @@ class _ContentScreenState extends State<ContentScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _favoriteButton(Content content) {
+    return BlocBuilder<FavoritesBloc, FavoritesState>(
+      bloc: _favoritesBloc,
+      builder: (context, state) {
+        final isLoading =
+            state is FavoritesInitial || state is FavoritesLoading;
+        final isFavorite =
+            state is FavoritesLoaded &&
+            state.items.any((item) => item.id == content.id);
+
+        return OutlinedButton.icon(
+          onPressed: isLoading
+              ? null
+              : () => _favoritesBloc.add(
+                  isFavorite
+                      ? FavoriteRemoved(content.id)
+                      : FavoriteAdded(content),
+                ),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+          label: Text(
+            isFavorite ? 'Убрать из избранного' : 'Добавить в избранное',
+          ),
+        );
+      },
     );
   }
 
